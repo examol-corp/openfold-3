@@ -562,6 +562,7 @@ class InferenceExperimentRunner(ExperimentRunner):
         use_msa_server: bool = False,
         use_templates: bool = False,
         output_dir: Path | None = None,
+        debug_mode: bool = False
     ):
         super().__init__(experiment_config)
 
@@ -572,6 +573,9 @@ class InferenceExperimentRunner(ExperimentRunner):
         self.data_module_args = experiment_config.data_module_args
         self.seeds = experiment_config.experiment_settings.seeds
         self.output_writer_settings = experiment_config.output_writer_settings
+        self.debug_mode = debug_mode
+        if self.debug_mode:
+            logger.warning("Debug mode enabled for InferenceExperimentRunner")
 
         self.update_config_with_cli_args(
             num_diffusion_samples,
@@ -751,12 +755,19 @@ class InferenceExperimentRunner(ExperimentRunner):
 
     @cached_property
     def lightning_data_module(self):
-        return InferenceDataModule(
+        data_module = InferenceDataModule(
             self.data_module_config,
             use_msa_server=self.use_msa_server,
             use_templates=self.use_templates,
             msa_computation_settings=self.experiment_config.msa_computation_settings,
         )
+
+        # run without multiprocessing in debug mode
+        if self.debug_mode:
+            logger.warning("Running without multiprocessing as debug mode was enabled.")
+            data_module.num_workers = 0
+
+        return data_module
 
     @cached_property
     def ckpt_path(self):

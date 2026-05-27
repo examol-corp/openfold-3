@@ -14,6 +14,7 @@
 
 """This module contains IO functions for reading and writing MSA files."""
 
+import logging
 import os
 import string
 import warnings
@@ -40,6 +41,7 @@ from openfold3.core.data.primitives.sequence.msa import (
 )
 from openfold3.projects.of3_all_atom.config.dataset_config_components import MSASettings
 
+_LOGGER = logging.getLogger(__name__)
 
 def standardize_filepaths(input_path: Path | list[Path]) -> list[Path]:
     """Standardizes and expands input paths.
@@ -662,6 +664,7 @@ class MsaSampleParserInference(MsaSampleParser):
                 If the MSA file paths are not in the expected format or if the MSA
                 file paths are not supported.
         """
+        
 
         if len(maps.chain_id_to_rep_id) > 0:
             # Parse MSAs for each representative
